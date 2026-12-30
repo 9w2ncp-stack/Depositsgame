@@ -67,6 +67,11 @@ public class MainActivity extends Activity {
         public void showNotification(String title, String body) {
             runOnUiThread(() -> postReminderNotification(title, body));
         }
+
+        @JavascriptInterface
+        public void closeApp() {
+            runOnUiThread(() -> finish());
+        }
     }
 
     private void ensureNotificationChannel() {
@@ -218,8 +223,15 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "(function(){if(typeof handleAppBack==='function'){handleAppBack();return true;}return false;})()",
+                    value -> {
+                        if ("false".equals(value) || value == null) finish();
+                    });
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
