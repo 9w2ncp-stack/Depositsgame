@@ -1,5 +1,13 @@
 plugins { id 'com.android.application' }
 
+def releaseSigningEnv = [
+    'SMART_KUTU_KEYSTORE_PATH',
+    'SMART_KUTU_KEYSTORE_PASSWORD',
+    'SMART_KUTU_KEY_ALIAS',
+    'SMART_KUTU_KEY_PASSWORD'
+]
+def hasReleaseSigning = releaseSigningEnv.every { System.getenv(it) }
+
 android {
     namespace 'my.smartkutu.app'
     compileSdk 35
@@ -7,7 +15,27 @@ android {
         applicationId 'my.smartkutu.app'
         minSdk 23
         targetSdk 35
-        versionCode 12
-        versionName '1.6.0'
+        versionCode 13
+        versionName '1.7.0'
+    }
+
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(System.getenv('SMART_KUTU_KEYSTORE_PATH'))
+                storePassword System.getenv('SMART_KUTU_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SMART_KUTU_KEY_ALIAS')
+                keyPassword System.getenv('SMART_KUTU_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 }
