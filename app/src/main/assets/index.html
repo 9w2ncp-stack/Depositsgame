@@ -25,7 +25,7 @@
 <script>
 'use strict';
 const $=id=>document.getElementById(id),KEY='smart-kutu-multigroup-v1';
-const today=()=>new Date().toISOString().slice(0,10),money=n=>'RM'+Number(n||0).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const localDate=d=>{const x=d instanceof Date?d:new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};const today=()=>localDate(new Date()),money=n=>'RM'+Number(n||0).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const uid=()=>globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const blankGroup=(name,year)=>({id:uid(),name,year,target:0,required:0,start:today(),frequency:'monthly',rules:'',status:'setup',members:[],turns:[],payments:[],payouts:[],logs:[]});
@@ -42,8 +42,8 @@ function verified(no,id){return active.payments.filter(p=>p.turnNo===Number(no)&
 function totalVerified(no){return active.payments.filter(p=>p.turnNo===Number(no)&&p.status==='Disahkan').reduce((a,p)=>a+Number(p.amount),0)}
 function tag(s){return '<span class="tag '+(s==='Disahkan'||s==='Diterima'?'ok':s==='Ditolak'?'bad':'')+'">'+esc(s)+'</span>'}
 function dateText(s){return s?new Date(s+'T12:00:00').toLocaleDateString('ms-MY',{day:'2-digit',month:'short',year:'numeric'}):'—'}
-function period(start,i){let d=new Date(start+'T12:00:00');if(active.frequency==='weekly')d.setDate(d.getDate()+i*7);else{let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return d.toISOString().slice(0,10)}
-function due(date){let d=new Date(date+'T12:00:00');if(active.frequency==='weekly')d.setDate(d.getDate()+6);else d.setDate(Math.min(Number(active.dueDay)||5,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.toISOString().slice(0,10)}
+function period(start,i){let d=new Date(start+'T12:00:00');if(active.frequency==='weekly')d.setDate(d.getDate()+i*7);else{let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return localDate(d)}
+function due(date){let d=new Date(date+'T12:00:00');if(active.frequency==='weekly')d.setDate(d.getDate()+6);else d.setDate(Math.min(Number(active.dueDay)||5,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return localDate(d)}
 function currentMembers(){return active.members.filter(m=>m.active!==false)}
 function activeState(){return active.required>0&&currentMembers().length===Number(active.required)}
 function switchTab(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id===id))}
@@ -55,7 +55,7 @@ $('cancelGroup').onclick=()=>$('groupModal').classList.remove('open');
 $('createGroup').onclick=()=>{let n=$('newGroupName').value.trim(),y=Number($('newGroupYear').value);if(!n||!Number.isInteger(y)||y<2000||y>2200)return alert('Masukkan nama kumpulan dan tahun yang sah.');let g=blankGroup(n,y);data.groups.push(g);data.activeId=g.id;active=g;log('Kumpulan diwujudkan',g.name+' · '+y);$('groupModal').classList.remove('open');save();switchTab('settings')};
 $('groupModal').addEventListener('click',e=>{if(e.target===$('groupModal'))$('groupModal').classList.remove('open')});
 
-function refreshEndDate(){if(!active)return;let frequency=$('gFreq').value,duration=Number($('gDuration').value),start=$('gStart').value,dueDay=Number($('gDueDay').value)||5;$('gDurationLabel').textContent=frequency==='weekly'?'Tempoh kutipan (minggu)':'Tempoh kutipan (bulan)';if(start&&Number.isInteger(duration)&&duration>0&&duration<=120){let d=new Date(start+'T12:00:00');if(frequency==='weekly')d.setDate(d.getDate()+(duration-1)*7);else{let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+duration-1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}let end=d.toISOString().slice(0,10);$('gEndDate').value=end;if(frequency==='weekly')d.setDate(d.getDate()+6);else d.setDate(Math.min(dueDay,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));$('gFinalDue').value=d.toISOString().slice(0,10)}else{$('gEndDate').value='';$('gFinalDue').value=''}}
+function refreshEndDate(){if(!active)return;let frequency=$('gFreq').value,duration=Number($('gDuration').value),start=$('gStart').value,dueDay=Number($('gDueDay').value)||5;$('gDurationLabel').textContent=frequency==='weekly'?'Tempoh kutipan (minggu)':'Tempoh kutipan (bulan)';if(start&&Number.isInteger(duration)&&duration>0&&duration<=120){let d=new Date(start+'T12:00:00');if(frequency==='weekly')d.setDate(d.getDate()+(duration-1)*7);else{let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+duration-1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}let end=localDate(d);$('gEndDate').value=end;if(frequency==='weekly')d.setDate(d.getDate()+6);else d.setDate(Math.min(dueDay,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));$('gFinalDue').value=localDate(d)}else{$('gEndDate').value='';$('gFinalDue').value=''}}
 ['gStart','gDuration','gFreq','gDueDay'].forEach(id=>$(id).addEventListener('input',refreshEndDate));
 function refreshGroupCalc(){let total=Number($('gTarget').value),count=Number($('gCount').value),duration=Number($('gDuration').value);if(total>0&&Number.isInteger(count)&&count>0){$('groupCalc').textContent='Kutipan kumpulan setiap bulan: '+money(total)+' · Bayaran seorang ahli: '+money(total/count)+(Number.isInteger(duration)&&duration>0?' · Jumlah '+duration+' bulan: '+money(total*duration):'')}else $('groupCalc').textContent='Masukkan jumlah kutipan kumpulan dan bilangan ahli untuk melihat bayaran seorang ahli.'}
 ['gTarget','gCount','gDuration'].forEach(id=>$(id).addEventListener('input',refreshGroupCalc));
@@ -103,9 +103,13 @@ $('enableNotifications').onclick=async()=>{
 function checkSystemNotifications(){
  if(!('Notification'in window)||Notification.permission!=='granted'||!active)return;
  const items=getNotifications();if(!items.length)return;
- const day=today(),key='smart-kutu-notified-'+active.id+'-'+day;
- try{if(localStorage.getItem(key))return;new Notification('SMART KUTU · Peringatan',{body:items.length+' perkara memerlukan tindakan. Buka aplikasi untuk semak.'});localStorage.setItem(key,'1')}catch(e){}
+ const day=today(),signature=items.map(x=>x.kind+':'+x.date+':'+x.title).join('|'),key='smart-kutu-notified-'+active.id+'-'+day;
+ try{if(localStorage.getItem(key)===signature)return;new Notification('SMART KUTU · Peringatan',{body:items.length+' perkara memerlukan tindakan. Buka aplikasi untuk semak.'});localStorage.setItem(key,signature)}catch(e){}
 }
+function refreshReminderCenter(){if(!active)return;renderNotifications();checkSystemNotifications()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReminderCenter()});
+window.addEventListener('focus',refreshReminderCenter);
+
 function render(){let groupOptions=data.groups.map(g=>'<option value="'+g.id+'">'+esc(g.name)+' · '+g.year+(g.status==='archived'?' · Arkib':'')+'</option>').join('');$('activeGroup').innerHTML=groupOptions||'<option value="">Belum ada kumpulan</option>';if(active&&data.groups.some(g=>g.id===active.id))$('activeGroup').value=active.id;else active=data.groups.find(g=>g.id===data.activeId)||data.groups[0]||null;if(active)data.activeId=active.id;
 let all=data.groups.reduce((a,g)=>a+g.members.filter(m=>m.active!==false).length,0);const totals=data.groups.reduce((a,g)=>{a.members+=g.members.filter(m=>m.active!==false).length;a.target+=Number(g.target||0);a.collected+=g.payments.filter(p=>p.status==='Disahkan').reduce((s,p)=>s+Number(p.amount||0),0);a.pending+=g.payments.filter(p=>p.status==='Menunggu').length;a.payouts+=g.payouts.reduce((s,p)=>s+Number(p.amount||0),0);return a},{members:0,target:0,collected:0,pending:0,payouts:0});$('allGroups').innerHTML='<div class="stats"><div class="stat"><small>Jumlah kumpulan</small><b>'+data.groups.length+'</b></div><div class="stat"><small>Jumlah ahli aktif</small><b>'+totals.members+'</b></div><div class="stat"><small>Jumlah kutipan kumpulan</small><b>'+money(totals.target)+'</b></div><div class="stat"><small>Kutipan disahkan</small><b>'+money(totals.collected)+'</b></div><div class="stat"><small>Transaksi menunggu</small><b>'+totals.pending+'</b></div><div class="stat"><small>Jumlah serahan direkod</small><b>'+money(totals.payouts)+'</b></div></div>'+(data.groups.length?'<div class="table"><table><tr><th>Kumpulan</th><th>Tahun</th><th>Ahli aktif</th><th>Sasaran</th><th>Status</th></tr>'+data.groups.map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+g.year+'</td><td>'+g.members.filter(m=>m.active!==false).length+'/'+g.required+'</td><td>'+money(g.target)+'</td><td>'+tag(g.status==='archived'?'Arkib':g.required&&g.members.filter(m=>m.active!==false).length===g.required?'Aktif':'Persediaan')+'</td></tr>').join('')+'</table></div>':'<p class="empty">Tekan Kumpulan baharu untuk mula.</p>');
 if(!active){$('groupState').textContent='Belum ada kumpulan. Cipta kumpulan untuk bermula.';['dashName','dMembers','dTarget','dCollected','dBalance','dPaid','dPending','dRecipient','dPayout','dashInfo','memberList','turnList','paymentList','payoutList','report','logs','actionList','whatsappList'].forEach(id=>$(id).textContent='—');return}
@@ -139,5 +143,5 @@ $('guideBack').onclick=()=>setGuide(guideIndex-1);
 $('guideNext').onclick=()=>{if(guideIndex===2&&active&&!active.turns.length){alert('Jadual giliran belum dijana. Tekan Jana / susun semula giliran dahulu.');return}if(guideIndex===6){switchTab('dashboard');return}setGuide(guideIndex+1)};
 
 
-render();setGuide(0);checkSystemNotifications();
+render();setGuide(0);refreshReminderCenter();setInterval(refreshReminderCenter,60000);
 </script></body></html>
