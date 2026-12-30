@@ -12,6 +12,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -59,6 +61,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void printPage() {
+            runOnUiThread(() -> printCurrentPage());
+        }
+
+        @JavascriptInterface
         public void requestNotifications() {
             runOnUiThread(() -> requestNotificationPermission());
         }
@@ -71,6 +78,28 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void closeApp() {
             runOnUiThread(() -> finish());
+        }
+    }
+
+    private void printCurrentPage() {
+        if (webView == null) {
+            Toast.makeText(this, "Paparan untuk dicetak tidak tersedia.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        PrintManager printManager = (PrintManager) getSystemService(PRINT_SERVICE);
+        if (printManager == null) {
+            Toast.makeText(this, "Perkhidmatan cetakan Android tidak tersedia.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            String jobName = "SMART KUTU - Laporan";
+            printManager.print(jobName, webView.createPrintDocumentAdapter(jobName),
+                    new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                            .build());
+        } catch (Exception ex) {
+            Toast.makeText(this, "Tidak dapat membuka cetakan. Cuba eksport CSV atau PDF melalui Android.", Toast.LENGTH_LONG).show();
         }
     }
 
