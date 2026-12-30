@@ -243,8 +243,33 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0
 @media(max-width:380px){header{padding-left:10px;padding-right:10px}.brand-title h1{font-size:19px}.brand-title p{font-size:9px}.head-actions .header-back{padding:7px 8px;font-size:10px}main{padding-left:8px;padding-right:8px}nav button{padding:8px;gap:6px}nav button .nav-copy{font-size:10px}nav button .nav-copy small{font-size:8px}.stats{gap:6px}.stat{padding:8px}.stat b{font-size:16px}.actions{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:520px){header{padding-top:9px;padding-bottom:9px}.modal{max-height:88dvh}nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Header layout correction — Build 62 QA */
+.brand-title{min-width:0;flex:1 1 auto}
+.brand-title h1{display:flex;flex-flow:row nowrap;align-items:center;gap:10px;white-space:nowrap;overflow:visible;overflow-wrap:normal;word-break:normal;min-width:0}
+.brand-name{display:inline-block;flex:0 0 auto;white-space:nowrap;letter-spacing:.025em}
+.brand-mark{flex:0 0 46px}
+@media(max-width:700px){
+ header{padding:13px 14px 15px}
+ .headbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:9px}
+ .brand-title{display:block;flex:1 1 100%;width:100%;max-width:100%;min-width:0}
+ .brand-title h1{font-size:clamp(21px,6vw,25px);gap:9px;line-height:1.15}
+ .brand-name{white-space:nowrap;word-break:keep-all}
+ .brand-title p{display:block;width:100%;max-width:none;margin:7px 0 0;font-size:11px;line-height:1.4;overflow-wrap:normal}
+ .save-state{display:block;margin-top:4px;font-size:10px}
+ .head-actions{display:flex;flex:1 1 100%;width:100%;max-width:100%;flex-wrap:nowrap;justify-content:flex-end;gap:7px}
+ .header-back{flex:0 0 auto;min-width:0;padding:8px 11px;font-size:12px;white-space:nowrap}
+ .notify-btn{flex:0 0 44px;width:44px;min-width:44px}
+ main{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){
+ .brand-title h1{font-size:21px}
+ .brand-mark{width:39px;height:39px;flex-basis:39px}
+ .head-actions{gap:5px}
+ .header-back{font-size:11px;padding:8px 9px}
+}
 </style></head>
-<body><header><div class="headbar"><div class="brand-title"><h1><span class="brand-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/></svg></span>SMART KUTU</h1><p>Pengurusan kumpulan, giliran, kutipan dan rekod serahan</p><div class="save-state" id="saveState" role="status">● Data tersimpan pada peranti</div></div><div class="head-actions"><button class="header-back" id="appBack" aria-label="Kembali" title="Kembali">← Kembali</button><button class="header-back" id="aboutButton" type="button" aria-label="Tentang aplikasi">Tentang</button><button class="notify-btn" id="notificationButton" aria-label="Buka notifikasi" title="Pusat notifikasi"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="notify-count" id="notificationCount">0</span></button></div></div></header>
+<body><header><div class="headbar"><div class="brand-title"><h1><span class="brand-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/></svg></span><span class="brand-name">SMART KUTU</span></h1><p>Pengurusan kumpulan, giliran, kutipan dan rekod serahan</p><div class="save-state" id="saveState" role="status">● Data tersimpan pada peranti</div></div><div class="head-actions"><button class="header-back" id="appBack" aria-label="Kembali" title="Kembali">← Kembali</button><button class="header-back" id="aboutButton" type="button" aria-label="Tentang aplikasi">Tentang</button><button class="notify-btn" id="notificationButton" aria-label="Buka notifikasi" title="Pusat notifikasi"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="notify-count" id="notificationCount">0</span></button></div></div></header>
 <main>
 <div class="notice"><b>Nota:</b> Aplikasi ini ialah alat rekod sahaja. Ia tidak memegang atau memindahkan wang, tidak menyediakan akaun bank atau pengesahan identiti, dan tidak menganjurkan skim. Pastikan aturan setiap kumpulan mematuhi undang-undang Malaysia. Data disimpan pada peranti ini; backup perlu dibuat secara manual.</div>
 <div class="card no-print"><label>Pilih kumpulan aktif</label><div class="row"><select id="activeGroup"></select><button id="newGroup">+ Kumpulan baharu</button></div><p class="muted" id="groupState"></p></div>
