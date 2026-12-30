@@ -3,6 +3,10 @@ package my.smartkutu.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ContentUris;
+import android.database.Cursor;
+import android.provider.ContactsContract;
+import org.json.JSONObject;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -29,6 +33,7 @@ public class MainActivity extends Activity {
     private static final int REQUEST_FILE_CHOOSER = 4101;
     private static final int REQUEST_SAVE_FILE = 4102;
     private static final int REQUEST_POST_NOTIFICATIONS = 4103;
+    private static final int REQUEST_PICK_CONTACT = 4104;
     private static final String NOTIFICATION_CHANNEL = "smart_kutu_reminders";
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
@@ -63,6 +68,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void printPage() {
             runOnUiThread(() -> printCurrentPage());
+        }
+
+        @JavascriptInterface
+        public void pickContact() {
+            runOnUiThread(() -> {
+                try {
+                    Intent picker = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+                    startActivityForResult(picker, REQUEST_PICK_CONTACT);
+                } catch (ActivityNotFoundException ex) {
+                    Toast.makeText(MainActivity.this, "Pemilih kenalan tidak tersedia pada telefon ini.", Toast.LENGTH_LONG).show();
+                }
+            });
         }
 
         @JavascriptInterface
@@ -225,6 +242,27 @@ public class MainActivity extends Activity {
                         ? new Uri[]{intent.getData()} : null;
                 filePathCallback.onReceiveValue(result);
                 filePathCallback = null;
+            }
+            return;
+        }
+        if (requestCode == REQUEST_PICK_CONTACT) {
+            if (resultCode == RESULT_OK && intent != null && intent.getData() != null) {
+                String phone = null;
+                try (Cursor cursor = getContentResolver().query(
+                        intent.getData(),
+                        new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER},
+                        null, null, null)) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        phone = cursor.getString(0);
+                    }
+                } catch (Exception ex) {
+                    Toast.makeText(this, "Nombor telefon kenalan tidak dapat dibaca.", Toast.LENGTH_LONG).show();
+                }
+                if (phone != null && !phone.trim().isEmpty() && webView != null) {
+                    webView.evaluateJavascript("setSelectedContactPhone(" + JSONObject.quote(phone.trim()) + ")", null);
+                } else if (phone == null || phone.trim().isEmpty()) {
+                    Toast.makeText(this, "Kenalan ini tiada nombor telefon.", Toast.LENGTH_LONG).show();
+                }
             }
             return;
         }
