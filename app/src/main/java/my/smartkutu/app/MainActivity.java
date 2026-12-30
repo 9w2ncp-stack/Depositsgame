@@ -2,7 +2,7 @@ package my.smartkutu.app;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.ActivityNotFoundException;
+import android.content.ActivityNotFoundException;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
