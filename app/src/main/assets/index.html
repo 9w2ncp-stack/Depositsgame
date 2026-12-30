@@ -152,6 +152,84 @@ input,select,textarea,button{max-width:100%}
   nav{margin-top:6px;margin-bottom:8px}
 }
 
+
+/* Build 61 completion: finish shared component styling without changing app logic */
+:root{--focus:#d9a83e;--surface-soft:#f7faf8;--success:#176b50;--warning:#946200}
+::selection{background:#dcefe2;color:#123b2d}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -180px,#e4f0e8 0%,var(--bg) 58%)}
+header{box-shadow:0 8px 24px #0b30251c}
+.brand-mark{flex:0 0 46px}
+.notification-heading{display:flex;align-items:center;gap:8px}
+.notification-heading .ui-icon{width:19px;height:19px;color:var(--green)}
+.card h2{display:flex;align-items:center;gap:8px;line-height:1.35}
+.card h2:empty{display:none}
+.card>label:first-child{margin-top:0}
+.card>p:first-of-type{line-height:1.55}
+label{color:#40594c;letter-spacing:.005em}
+input::placeholder,textarea::placeholder{color:#93a29a;opacity:1}
+input:disabled,select:disabled,textarea:disabled{background:#f0f3f1;color:#839087}
+select{padding-right:34px}
+button{min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a{color:var(--green);text-underline-offset:3px}
+.table{border:1px solid var(--line);border-radius:12px;background:#fff}
+.table table{border:0}
+.table th{position:sticky;top:0;z-index:1;background:#edf4ef;color:#315543;font-size:11px;text-transform:uppercase;letter-spacing:.035em}
+.table td{line-height:1.45}
+.table tr:last-child td{border-bottom:0}
+.tag{border:1px solid #f0dfbd}
+.tag.ok{border-color:#cce7d3}
+.tag.bad{border-color:#f0d1ce}
+.hint{border:1px solid #e2eee5;line-height:1.55}
+.empty{border:1px dashed #d9e5dc;border-radius:12px;background:#fbfdfb;line-height:1.55}
+.notification-card{background:linear-gradient(145deg,#fff,#f8fbf9)}
+.notification-item{gap:12px}
+.notification-item>div{min-width:0;flex:1}
+.notification-item b{color:#244b38;line-height:1.4}
+.notification-item small{line-height:1.45}
+.notification-symbol{flex:0 0 38px;width:38px;height:38px;border-radius:12px}
+.notification-symbol .ui-icon{width:19px;height:19px}
+.modal-backdrop{backdrop-filter:blur(5px)}
+.modal{box-shadow:0 22px 70px #071f1838}
+.modal h2{color:#173e30}
+.recipient-picker summary{transition:background .15s,border-color .15s}
+.recipient-picker[open] summary{background:#eaf4ed;border-color:#bcd5c4}
+.overall-stat{min-height:86px}
+.overall-stat small{font-size:11px;line-height:1.4}
+.overall-stat b{margin-top:4px;font-variant-numeric:tabular-nums}
+.quick{gap:9px}
+.quick button{box-shadow:0 5px 14px #176b5014}
+.save-state{font-weight:650;letter-spacing:.01em}
+#guideCard{border-top:3px solid var(--gold);background:linear-gradient(145deg,#fff,#fbfdfb)}
+#guideCard .tag{margin-bottom:6px}
+#guideProgress{align-self:center}
+#groupState{line-height:1.45}
+#activeGroup{font-weight:650}
+@media(min-width:701px){
+ main{padding-left:18px;padding-right:18px}
+ .card,.notification-card{padding:19px}
+ nav button{min-height:70px}
+ .grid{gap:12px}
+ .stats{gap:10px}
+}
+@media(max-width:700px){
+ .notification-heading{font-size:16px}
+ .notification-card .row{gap:8px}
+ .notification-card .row>div{min-width:0}
+ .notification-card .row>button{flex:0 0 auto}
+ .table{border-radius:10px}
+ .table table{min-width:600px}
+ .overall-stat{min-height:78px}
+}
+@media(max-width:390px){
+ .notification-card .row{display:flex;flex-direction:column;align-items:stretch!important}
+ .notification-card .row>button{width:100%}
+ .head-actions{gap:6px}
+ .header-back{flex:1}
+ .notify-btn{flex:0 0 48px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
 </style></head>
 <body><header><div class="headbar"><div class="brand-title"><h1><span class="brand-mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/></svg></span>SMART KUTU</h1><p>Pengurusan kumpulan, giliran, kutipan dan rekod serahan</p><div class="save-state" id="saveState" role="status">● Data tersimpan pada peranti</div></div><div class="head-actions"><button class="header-back" id="appBack" aria-label="Kembali" title="Kembali">← Kembali</button><button class="notify-btn" id="notificationButton" aria-label="Buka notifikasi" title="Pusat notifikasi"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="notify-count" id="notificationCount">0</span></button></div></div></header>
 <main>
@@ -159,7 +237,7 @@ input,select,textarea,button{max-width:100%}
 <div class="card no-print"><label>Pilih kumpulan aktif</label><div class="row"><select id="activeGroup"></select><button id="newGroup">+ Kumpulan baharu</button></div><p class="muted" id="groupState"></p></div>
 <div id="groupModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle"><div class="modal"><h2 id="groupModalTitle">Cipta kumpulan baharu</h2><p class="muted">Masukkan nama dan tahun operasi. Tetapan lain boleh dilengkapkan selepas kumpulan dicipta.</p><label>Nama kumpulan</label><input id="newGroupName" maxlength="100" placeholder="Contoh: Kumpulan Keluarga"><label>Tahun operasi</label><input id="newGroupYear" type="number" min="2000" max="2200"><div class="actions"><button id="createGroup">Cipta kumpulan</button><button id="cancelGroup" class="secondary">Batal</button></div></div></div>
 <nav class="no-print" aria-label="Navigasi utama"><button class="on" data-dashboard="1"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg></span><span class="nav-copy">Dashboard<small>Ringkasan semua kumpulan</small></span></button><button data-step="0"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.7.5l-.06.07h-3.4l-.06-.08a1.7 1.7 0 0 0-1.7-.49l-.09.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 9.7 15l-.08-.05v-3.4l.08-.05a1.7 1.7 0 0 0-.34-1.88L9.3 9.56l1.7-2.94.09.02a1.7 1.7 0 0 0 1.7-.5l.06-.07h3.4l.06.08a1.7 1.7 0 0 0 1.7.49l.09-.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 19.4 11l.08.05v3.9z"/></svg></span><span class="nav-copy">1. Tetapan<small>Maklumat kumpulan</small></span></button><button data-step="1"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-copy">2. Ahli<small>Daftar peserta</small></span></button><button data-step="2"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6"/><path d="M18.4 15A7 7 0 0 1 6 18l-2-6"/></svg></span><span class="nav-copy">3. Giliran<small>Susun penerima</small></span></button><button data-step="3"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8h18"/><path d="M16 14h2"/></svg></span><span class="nav-copy">4. Kutipan<small>Rekod bayaran</small></span></button><button data-step="4"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V5a2 2 0 0 1 4 0v5-6a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v7a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-4a2 2 0 0 1 3-2l2 2"/></svg></span><span class="nav-copy">5. Serahan<small>Rekod penerimaan</small></span></button><button data-step="5"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span class="nav-copy">6. WhatsApp<small>Hubungi ahli</small></span></button><button data-step="6"><span class="nav-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg></span><span class="nav-copy">7. Laporan<small>Backup & eksport</small></span></button></nav><div class="card no-print" id="guideCard"><span class="tag ok">PANDUAN ADMIN</span><h2 id="guideTitle">Langkah 1 — Sediakan kumpulan</h2><p id="guideText" class="muted">Tetapkan sasaran, bilangan ahli dan tempoh kutipan.</p><div class="row"><span class="muted" id="guideProgress">Langkah 1 daripada 4</span><div class="actions"><button id="guideBack" class="secondary">Kembali</button><button id="guideNext">Teruskan</button></div></div></div>
-<section id="dashboard" class="tab on"><div class="card"><h2 id="dashName">Dashboard</h2><div class="stats"><div class="stat"><small>Bilangan ahli</small><b id="dMembers">0</b></div><div class="stat"><small>Sasaran satu pusingan</small><b id="dTarget">RM0.00</b></div><div class="stat"><small>Kutipan disahkan</small><b id="dCollected">RM0.00</b></div><div class="stat"><small>Baki sasaran</small><b id="dBalance">RM0.00</b></div><div class="stat"><small>Ahli sudah bayar penuh</small><b id="dPaid">0</b></div><div class="stat"><small>Transaksi menunggu</small><b id="dPending">0</b></div><div class="stat"><small>Penerima pusingan</small><b id="dRecipient">—</b></div><div class="stat"><small>Status serahan</small><b id="dPayout">Belum</b></div></div></div><div class="card" id="overallDashboard"><h2>Dashboard Keseluruhan — Semua Kumpulan</h2><p class="muted">Ringkasan status ahli mengikut pusingan. Tekan mana-mana angka untuk melihat rekod terperinci.</p><div class="grid" id="overallStats"></div><div class="row"><div><label>Tapis kumpulan</label><select id="overallGroup"><option value="">Semua kumpulan</option></select></div><div><label>Tapis pusingan</label><select id="overallRound"><option value="">Semua pusingan</option></select></div></div><label>Carian nama ahli</label><input id="overallSearch" placeholder="Cari nama ahli..."><div id="overallDetails" class="hint">Pilih salah satu status di atas untuk melihat senarai.</div></div><div class="notification-card"><div class="row" style="align-items:center"><div><h2 style="margin:0">🔔 Pusat notifikasi</h2><p class="muted" style="margin:3px 0">Peringatan kutipan, tarikh akhir dan serahan.</p></div><button id="enableNotifications" class="secondary">Aktifkan notifikasi</button></div><div id="notificationList"><p class="empty">Tiada notifikasi.</p></div></div><div class="card"><h2>Perkara yang perlu tindakan</h2><div id="actionList"></div></div><div class="card"><h2>Ringkasan kumpulan</h2><div id="dashInfo"></div></div><div class="card"><h2>Semua kumpulan</h2><div id="allGroups"></div></div><div class="quick no-print"><button id="quickPayment">+ Rekod kutipan</button><button id="quickTurn" class="secondary">Lihat jadual giliran</button><button id="quickReport" class="secondary">Buka laporan</button></div></section>
+<section id="dashboard" class="tab on"><div class="card"><h2 id="dashName">Dashboard</h2><div class="stats"><div class="stat"><small>Bilangan ahli</small><b id="dMembers">0</b></div><div class="stat"><small>Sasaran satu pusingan</small><b id="dTarget">RM0.00</b></div><div class="stat"><small>Kutipan disahkan</small><b id="dCollected">RM0.00</b></div><div class="stat"><small>Baki sasaran</small><b id="dBalance">RM0.00</b></div><div class="stat"><small>Ahli sudah bayar penuh</small><b id="dPaid">0</b></div><div class="stat"><small>Transaksi menunggu</small><b id="dPending">0</b></div><div class="stat"><small>Penerima pusingan</small><b id="dRecipient">—</b></div><div class="stat"><small>Status serahan</small><b id="dPayout">Belum</b></div></div></div><div class="card" id="overallDashboard"><h2>Dashboard Keseluruhan — Semua Kumpulan</h2><p class="muted">Ringkasan status ahli mengikut pusingan. Tekan mana-mana angka untuk melihat rekod terperinci.</p><div class="grid" id="overallStats"></div><div class="row"><div><label>Tapis kumpulan</label><select id="overallGroup"><option value="">Semua kumpulan</option></select></div><div><label>Tapis pusingan</label><select id="overallRound"><option value="">Semua pusingan</option></select></div></div><label>Carian nama ahli</label><input id="overallSearch" placeholder="Cari nama ahli..."><div id="overallDetails" class="hint">Pilih salah satu status di atas untuk melihat senarai.</div></div><div class="notification-card"><div class="row" style="align-items:center"><div><h2 class="notification-heading" style="margin:0"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg> Pusat notifikasi</h2><p class="muted" style="margin:3px 0">Peringatan kutipan, tarikh akhir dan serahan.</p></div><button id="enableNotifications" class="secondary">Aktifkan notifikasi</button></div><div id="notificationList"><p class="empty">Tiada notifikasi.</p></div></div><div class="card"><h2>Perkara yang perlu tindakan</h2><div id="actionList"></div></div><div class="card"><h2>Ringkasan kumpulan</h2><div id="dashInfo"></div></div><div class="card"><h2>Semua kumpulan</h2><div id="allGroups"></div></div><div class="quick no-print"><button id="quickPayment">+ Rekod kutipan</button><button id="quickTurn" class="secondary">Lihat jadual giliran</button><button id="quickReport" class="secondary">Buka laporan</button></div></section>
 <section id="settings" class="tab"><div class="card"><h2>Tetapan kumpulan</h2><div class="grid"><div><label>Nama kumpulan</label><input id="gName" maxlength="100"></div><div><label>Tahun operasi</label><input id="gYear" type="number" min="2000" max="2200"></div><div><label>Jumlah kutipan keseluruhan kumpulan setiap bulan (RM)</label><input id="gTarget" type="number" min=".01" step=".01" placeholder="Contoh: 500"><small class="muted">Masukkan jumlah daripada semua ahli, bukan jumlah seorang.</small></div><div><label>Bilangan ahli diperlukan</label><input id="gCount" type="number" min="1" step="1"></div><div><label>Tarikh mula kutipan / pusingan pertama</label><input id="gStart" type="date"></div><div><label>Kekerapan bayaran</label><select id="gFreq"><option value="monthly">Bulanan</option><option value="weekly">Mingguan</option></select></div><div><label id="gDurationLabel">Tempoh kutipan (bulan)</label><input id="gDuration" type="number" min="1" max="120" step="1" placeholder="Contoh: 5"></div><div><label>Hari akhir bayaran setiap pusingan (1–31)</label><input id="gDueDay" type="number" min="1" max="31" step="1" value="5"></div><div><label>Tarikh pusingan terakhir (automatik)</label><input id="gEndDate" type="date" readonly></div><div><label>Tarikh akhir bayaran pusingan terakhir (automatik)</label><input id="gFinalDue" type="date" readonly></div></div><label>Peraturan / persetujuan kumpulan</label><textarea id="gRules"></textarea><div class="actions"><button id="saveSettings">Simpan tetapan</button><button id="archiveGroup" class="secondary">Tandakan tahun selesai</button><button id="deleteGroup" class="danger">Padam kumpulan</button></div><div id="groupCalc" class="hint">Ringkasan: masukkan jumlah kutipan kumpulan dan bilangan ahli untuk melihat bayaran seorang ahli.</div><p class="muted">Contoh: 5 ahli × RM100 seorang = RM500 kutipan kumpulan sebulan. Tempoh 16 bulan dibenarkan walaupun ahli hanya 5 orang. Admin menetapkan penerima bagi setiap pusingan.</p></div></section>
 <section id="members" class="tab"><div class="card"><h2>Daftar ahli</h2><div class="grid"><div><label>Nama</label><input id="mName" maxlength="100"></div><div><label>Telefon WhatsApp</label><input id="mPhone" type="tel" maxlength="30" placeholder="6012..."></div><div><label>Rujukan / catatan</label><input id="mRef" maxlength="80"></div></div><div class="actions"><button id="addMember">Tambah ahli</button></div></div><div class="card"><h2>Senarai ahli kumpulan</h2><label>Carian nama atau telefon</label><input id="memberSearch" placeholder="Taip untuk menapis ahli..."><div id="memberList"></div></div></section>
 <section id="turns" class="tab"><div class="card"><h2>Jadual giliran penerima</h2><p class="muted">Admin menentukan sendiri penerima bagi setiap pusingan. Penerima boleh dipilih daripada mana-mana kumpulan aktif; kutipan dan rekod serahan kekal milik kumpulan yang sedang dipilih.</p><div class="actions no-print"><button id="makeTurns">Jana / susun semula giliran</button><button class="secondary" onclick="window.print()">Cetak jadual</button></div><div id="turnList"></div></div></section>
@@ -242,7 +320,7 @@ function getNotifications(){
   const collected=totalVerified(tr.no),remaining=Math.max(0,groupCollectionTarget()-collected);
   const pending=active.payments.filter(p=>p.turnNo===tr.no&&p.status==='Menunggu').length;
   const dueDate=tr.dueDate||tr.date;
-  if(pending)items.push({icon:'⏳',title:'Bayaran menunggu pengesahan',detail:'Pusingan '+tr.no+' mempunyai '+pending+' transaksi belum disahkan.',date:dueDate,kind:'pending'});
+  if(pending)items.push({icon:'<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 2 4l3 2-3 2a5 5 0 0 0-2 4v4M17 2v4a5 5 0 0 1-2 4l-3 2 3 2a5 5 0 0 1 2 4v4"/></svg>',title:'Bayaran menunggu pengesahan',detail:'Pusingan '+tr.no+' mempunyai '+pending+' transaksi belum disahkan.',date:dueDate,kind:'pending'});
   if(remaining>0&&dueDate<=now)items.push({icon:'<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',title:'Tarikh kutipan telah tiba / lewat',detail:'Pusingan '+tr.no+' masih berbaki '+money(remaining)+'.',date:dueDate,kind:'due'});
   else if(remaining>0&&dueDate>now){const diff=Math.ceil((new Date(dueDate+'T00:00:00')-new Date(now+'T00:00:00'))/86400000);if(diff<=3)items.push({icon:'<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h3"/></svg>',title:'Tarikh akhir semakin hampir',detail:'Pusingan '+tr.no+' · baki '+money(remaining)+' · '+(diff===0?'Hari ini':'Dalam '+diff+' hari'),date:dueDate,kind:'soon'});}
   if(recipientsForTurn(tr).length&&collected>0&&!active.payouts.some(p=>p.turnNo===tr.no))items.push({icon:'<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 12 2 2 5-5"/><path d="m3 11 5-5 4 2 3-2 6 5-6 7-4-2-4 2z"/></svg>',title:'Serahan belum direkod',detail:'Penerima: '+recipientsForTurn(tr).map(x=>nameOf(x.memberId)).join(', ')+' · kutipan disahkan '+money(collected)+'.',date:tr.date,kind:'payout'});
