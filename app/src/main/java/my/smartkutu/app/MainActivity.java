@@ -1,9 +1,16 @@
 package my.smartkutu.app;
 
+import android.Manifest;
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
+import android.app.ActivityNotFoundException;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
@@ -19,6 +26,8 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     private static final int REQUEST_FILE_CHOOSER = 4101;
     private static final int REQUEST_SAVE_FILE = 4102;
+    private static final int REQUEST_POST_NOTIFICATIONS = 4103;
+    private static final String NOTIFICATION_CHANNEL = "smart_kutu_reminders";
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingBase64;
@@ -48,11 +57,78 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void requestNotifications() {
+            runOnUiThread(() -> requestNotificationPermission());
+        }
+
+        @JavascriptInterface
+        public void showNotification(String title, String body) {
+            runOnUiThread(() -> postReminderNotification(title, body));
+        }
+    }
+
+    private void ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    NOTIFICATION_CHANNEL, "Peringatan SMART KUTU", NotificationManager.IMPORTANCE_DEFAULT);
+            channel.setDescription("Peringatan kutipan, tarikh akhir dan serahan SMART KUTU.");
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null) manager.createNotificationChannel(channel);
+        }
+    }
+
+    private void requestNotificationPermission() {
+        ensureNotificationChannel();
+        if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_POST_NOTIFICATIONS);
+            return;
+        }
+        Toast.makeText(this, "Notifikasi SMART KUTU telah dibenarkan.", Toast.LENGTH_SHORT).show();
+        postReminderNotification("SMART KUTU", "Notifikasi berjaya diaktifkan.");
+    }
+
+    private void postReminderNotification(String title, String body) {
+        ensureNotificationChannel();
+        if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, "Benarkan notifikasi SMART KUTU dalam tetapan Android dahulu.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (manager == null) return;
+        Intent openApp = new Intent(this, MainActivity.class);
+        openApp.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pending = PendingIntent.getActivity(this, 0, openApp,
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
+        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(this, NOTIFICATION_CHANNEL)
+                : new Notification.Builder(this);
+        builder.setSmallIcon(R.drawable.ic_stat_notification)
+                .setContentTitle(title == null ? "SMART KUTU" : title)
+                .setContentText(body == null ? "Ada perkara memerlukan perhatian." : body)
+                .setStyle(new Notification.BigTextStyle().bigText(body == null ? "Ada perkara memerlukan perhatian." : body))
+                .setContentIntent(pending)
+                .setAutoCancel(true);
+        manager.notify(4401, builder.build());
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_POST_NOTIFICATIONS) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            Toast.makeText(this, granted ? "Kebenaran notifikasi diberikan." : "Kebenaran notifikasi tidak diberikan.", Toast.LENGTH_LONG).show();
+            if (granted) postReminderNotification("SMART KUTU", "Notifikasi berjaya diaktifkan.");
+        }
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ensureNotificationChannel();
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
