@@ -41,7 +41,7 @@ nav button{flex:0 0 auto;min-width:112px;min-height:52px;padding:8px 10px}nav bu
  .schedule-table td:nth-child(4),.schedule-table td:nth-child(5),.schedule-table td:nth-child(6){grid-template-columns:88px minmax(0,1fr)}
  header{padding:16px 14px}
 }</style></head>
-<body><header><div class="headbar"><div class="brand-title"><h1><span class="brand-mark" aria-hidden="true">↔</span>SMART KUTU</h1><p>Pengurusan kumpulan, giliran, kutipan dan rekod serahan</p><div class="save-state" id="saveState" role="status">● Data tersimpan pada peranti</div></div><div class="head-actions"><button class="header-back" id="appBack" aria-label="Kembali" title="Kembali">← Kembali</button><button class="notify-btn" id="notificationButton" aria-label="Buka notifikasi" title="Pusat notifikasi">🔔<span class="notify-count" id="notificationCount">0</span></button></div></div></header>
+<body><header><div class="headbar"><div class="brand-title"><h1><span class="brand-mark" aria-hidden="true">↔</span>SMART KUTU</h1><p>Pengurusan kumpulan, giliran, kutipan dan rekod serahan</p><div class="save-state" id="saveState" role="status">● Data tersimpan pada peranti</div></div><div class="head-actions"><button class="header-back" id="appBack" aria-label="Kembali" title="Kembali">← Kembali</button><button class="header-back" id="aboutButton" type="button" aria-label="Tentang aplikasi">Tentang</button><button class="notify-btn" id="notificationButton" aria-label="Buka notifikasi" title="Pusat notifikasi">🔔<span class="notify-count" id="notificationCount">0</span></button></div></div></header>
 <main>
 <div class="notice"><b>Nota:</b> Aplikasi ini ialah alat rekod sahaja. Ia tidak memegang atau memindahkan wang, tidak menyediakan akaun bank atau pengesahan identiti, dan tidak menganjurkan skim. Pastikan aturan setiap kumpulan mematuhi undang-undang Malaysia. Data disimpan pada peranti ini; backup perlu dibuat secara manual.</div>
 <div class="card no-print"><label>Pilih kumpulan aktif</label><div class="row"><select id="activeGroup"></select><button id="newGroup">+ Kumpulan baharu</button></div><p class="muted" id="groupState"></p></div>
@@ -55,6 +55,27 @@ nav button{flex:0 0 auto;min-width:112px;min-height:52px;padding:8px 10px}nav bu
 <section id="payouts" class="tab"><div class="card"><h2>Rekod serahan kepada penerima</h2><div class="grid"><div><label>Pusingan</label><select id="outTurn"></select></div><div><label>Penerima terpilih</label><input id="outRecipient" readonly><small class="muted">Pilih penerima dan tetapkan amaun masing-masing dalam jadual giliran.</small></div><div><label>Jumlah agihan (RM)</label><input id="outAmount" type="number" min="0" step=".01" readonly></div><div><label>Tarikh serahan</label><input id="outDate" type="date"></div><div><label>Kaedah</label><select id="outMethod"><option>Pindahan bank</option><option>DuitNow</option><option>Tunai</option><option>E-dompet</option><option>Lain-lain</option></select></div><div><label>Rujukan / resit</label><input id="outRef" maxlength="100"></div></div><div class="actions"><button id="savePayout">Rekod serahan</button></div></div><div class="card"><h2>Sejarah serahan</h2><div id="payoutList"></div></div></section>
 <section id="whatsapp" class="tab"><div class="card"><h2>Pusat WhatsApp</h2><p class="muted">Pilih jenis mesej dan pusingan. Mesej disediakan mengikut rekod ahli; WhatsApp hanya dibuka sebagai draf dan admin perlu menyemak serta menekan Hantar sendiri.</p><div class="grid"><div><label>Template mesej</label><select id="waTemplate" onchange="render()"><option value="reminder">Peringatan bayaran</option><option value="received">Bayaran telah diterima / disahkan</option><option value="pending">Bayaran menunggu pengesahan</option><option value="unpaid">Masih belum membuat bayaran</option><option value="turn">Sampai giliran menerima</option><option value="handover">Serahan telah dibuat</option></select></div><div><label>Pusingan</label><select id="waTurn" onchange="render()"></select></div></div><div id="waTemplateHint" class="hint">Peringatan umum untuk ahli yang dipilih.</div><div id="whatsappList"></div></div></section>
 <section id="reports" class="tab"><div class="card"><h2>Laporan dan backup</h2><div id="report"></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button><button id="csv" class="secondary">Eksport CSV</button><button id="logsTxt" class="secondary">Eksport log TXT</button><button id="backup" class="secondary">Muat turun backup JSON</button><label class="secondary" style="display:inline-block;padding:10px 12px;border-radius:8px;cursor:pointer">Pulihkan backup<input id="restore" type="file" accept=".json,application/json" hidden></label></div><p class="muted">Backup JSON boleh dipindahkan ke telefon lain secara manual. Sambungan Google Drive automatik belum disediakan dalam versi ini.</p></div><div class="card"><h2>Log aktiviti kumpulan</h2><div id="logs"></div></div></section>
+<section id="about" class="tab"><div class="card">
+<h2>Tentang SMART KUTU</h2>
+<p class="muted">Maklumat aplikasi dan panduan ringkas penggunaan.</p>
+<div class="hint"><b>SMART KUTU</b><br>Pengurusan kumpulan, giliran, kutipan dan rekod serahan.</div>
+<div class="grid">
+<div class="stat"><small>Versi aplikasi</small><b>1.5.0</b></div>
+<div class="stat"><small>Build rasmi</small><b>#58</b></div>
+</div>
+<h2 style="margin-top:16px">Fungsi utama</h2>
+<ul>
+<li>Urus beberapa kumpulan dan senarai ahli.</li>
+<li>Tetapkan giliran penerima secara manual bagi setiap pusingan.</li>
+<li>Rekod kutipan, pengesahan bayaran dan serahan.</li>
+<li>Sediakan mesej WhatsApp sebagai draf untuk semakan admin.</li>
+<li>Eksport laporan dan buat backup atau pemulihan data JSON secara manual.</li>
+</ul>
+<h2 style="margin-top:16px">Privasi dan penyimpanan data</h2>
+<p>Rekod aplikasi disimpan secara setempat pada peranti ini. Pengguna bertanggungjawab membuat backup secara berkala dan menyimpan fail backup di tempat yang selamat. Pemulihan backup akan menggantikan data semasa pada peranti.</p>
+<p class="muted">SMART KUTU ialah alat rekod dan pengurusan sahaja. Aplikasi ini tidak memegang atau memindahkan wang serta tidak mengesahkan transaksi bank.</p>
+<div class="actions"><button type="button" class="secondary" id="aboutBack">Kembali</button></div>
+</div></section>
 </main>
 <script>
 'use strict';
@@ -91,6 +112,8 @@ function switchTab(id,remember=true){if(!document.getElementById(id)||!document.
 function goBackTab(){if(tabHistory.length){const previous=tabHistory.pop();switchTab(previous,false);return true}if(currentTab!=='dashboard'){switchTab('dashboard',false);return true}return false}
 function handleAppBack(){if(goBackTab())return true;if(window.AndroidBridge&&typeof window.AndroidBridge.closeApp==='function')window.AndroidBridge.closeApp();return false}
 $('appBack').onclick=goBackTab;
+$('aboutButton').onclick=()=>switchTab('about');
+$('aboutBack').onclick=goBackTab;
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 function selectGroup(){let id=$('activeGroup').value;active=data.groups.find(g=>g.id===id)||null;data.activeId=active?.id||null;render()}
 $('activeGroup').onchange=selectGroup;
