@@ -509,7 +509,7 @@ function buildWhatsAppDataText(){
   lines.push('REKOD AHLI: '+m.name,'Kumpulan: '+g.name+' ('+g.year+')','Telefon: '+(m.phone||'—'),'Status: '+(m.active===false?'Tidak aktif':'Aktif'),'Sumbangan wajib: '+moneyText(m.collectionAmount??(Number(g.required)>0?Number(g.target||0)/Number(g.required):0)),'','BAYARAN AHLI');
   const pays=g.payments.filter(p=>p.memberId===m.id);for(const p of pays)lines.push('- Pusingan '+p.turnNo+' | '+moneyText(p.amount)+' | '+p.status+' | '+(p.date||'—')+' | '+(p.method||'—'));
   if(!pays.length)lines.push('- Tiada rekod bayaran');
-  lines.push('GILIRAN DAN SERAHAN');for(const t of g.turns){const p=g.payouts.find(x=>x.turnNo===t.no&&(x.recipients||[{memberId:x.recipientId,amount:x.amount}]).some(y=>y.memberId===m.id));const assigned=(t.recipients||[]).some(x=>x.memberId===m.id)||t.recipientId===m.id;if(assigned)lines.push('- Pusingan '+t.no+' | '+(t.date||'—')+' | Penerima'+(p?' | Serahan: '+moneyText((p.recipients||[{memberId:p.recipientId,amount:p.amount}]).filter(x=>x.memberId===m.id).reduce((n,x)=>n+Number(x.amount||0),0)):' | Belum direkod'))}
+  lines.push('GILIRAN DAN SERAHAN');for(const t of g.turns){const p=overallPayoutForMember(m.id,t.no);const assigned=overallAssignedToMember(m.id,t.no);if(assigned)lines.push('- Pusingan '+t.no+' | '+(t.date||'—')+' | Penerima'+(p?' | Serahan: '+moneyText((p.recipients||[{memberId:p.recipientId,amount:p.amount}]).filter(x=>x.memberId===m.id).reduce((n,x)=>n+Number(x.amount||0),0)):' | Belum direkod'))}
  }
  lines.push('','Dijana oleh SMART KUTU. Sila semak rekod asal dalam aplikasi.');
  return lines.join(String.fromCharCode(10));
