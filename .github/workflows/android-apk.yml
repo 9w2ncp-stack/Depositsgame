@@ -17,6 +17,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Validate embedded JavaScript syntax
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+          const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(code => code.trim());
+          if (!scripts.length) throw new Error('No embedded JavaScript found');
+          scripts.forEach((code, index) => {
+            const file = `/tmp/smart-kutu-inline-${index}.js`;
+            fs.writeFileSync(file, code);
+            execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
+          });
+          console.log(`Validated ${scripts.length} embedded JavaScript block(s).`);
+          NODE
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload APK artifact
