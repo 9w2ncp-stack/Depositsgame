@@ -423,6 +423,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshRem
 window.addEventListener('focus',refreshReminderCenter);
 
 
+function overallPayoutForMember(memberId,turnNo){
+ for(const source of activeGroups()){
+  const payout=source.payouts.find(p=>p.turnNo===Number(turnNo)&&(p.recipients||[{memberId:p.recipientId,amount:p.amount}]).some(x=>x.memberId===memberId));
+  if(payout)return payout;
+ }
+ return null;
+}
+function overallAssignedToMember(memberId,turnNo){
+ return activeGroups().some(source=>source.turns.some(tr=>tr.no===Number(turnNo)&&recipientsForTurn(tr,source).some(x=>x.memberId===memberId)));
+}
 function overallRecords(){
  const rows=[];
  for(const g of data.groups.filter(x=>x.status!=='archived')){
@@ -433,8 +443,8 @@ function overallRecords(){
     const pays=g.payments.filter(p=>p.turnNo===tr.no&&p.memberId===m.id);
     const verifiedAmount=pays.filter(p=>p.status==='Disahkan').reduce((a,p)=>a+Number(p.amount||0),0);
     const pending=pays.filter(p=>p.status==='Menunggu');
-    const payout=g.payouts.find(p=>p.turnNo===tr.no&&(p.recipients||[{memberId:p.recipientId,amount:p.amount}]).some(x=>x.memberId===m.id));
-    const assigned=(tr.recipients||[]).some(x=>x.memberId===m.id)||tr.recipientId===m.id;
+    const payout=overallPayoutForMember(m.id,tr.no);
+    const assigned=overallAssignedToMember(m.id,tr.no);
     const paid=required>0&&verifiedAmount>=required;
     rows.push({g,m,tr,required,verifiedAmount,balance:Math.max(0,required-verifiedAmount),pays,pending,payout,assigned,paid});
    }
