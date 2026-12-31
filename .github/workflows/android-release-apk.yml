@@ -2,6 +2,9 @@ name: Build SMART KUTU Release APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/build85-from-build84-draft-save
 
 permissions:
   contents: read
@@ -11,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
 
       - uses: actions/setup-java@v4
         with:
@@ -58,7 +60,7 @@ jobs:
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: SMART-KUTU-Build-75-v1.8.2
+          name: SMART-KUTU-Build-85-v1.8.2
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
