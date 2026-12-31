@@ -324,9 +324,10 @@ function groupTargetFor(g){return Math.max(0,Number(g&&g.target)||0)}
 function cents(value){return Math.round((Number(value)||0)*100)}
 function groupFinancialCheck(g){const memberCount=g.members.filter(m=>m.active!==false).length,required=Math.max(0,Number(g.required)||0),memberTotal=groupCollectionTarget(g),target=groupTargetFor(g);return{complete:required>0&&memberCount===required,memberCount,required,memberTotal,target,balanced:cents(memberTotal)===cents(target),difference:cents(target)-cents(memberTotal)}}
 function overallCollectionTarget(){return activeGroups().reduce((sum,g)=>sum+groupTargetFor(g),0)}
-function overallVerified(no){return activeGroups().reduce((sum,g)=>sum+g.payments.filter(p=>p.turnNo===Number(no)&&p.status==='Disahkan').reduce((a,p)=>a+Number(p.amount||0),0),0)}
-function overallAllocated(no){return activeGroups().reduce((sum,g)=>sum+g.turns.filter(t=>t.no===Number(no)).reduce((a,t)=>a+recipientsForTurn(t,g).reduce((v,x)=>v+Math.max(0,Number(x.amount)||0),0),0),0)}
-function overallPaidOut(no,excludeGroupId=null){return activeGroups().filter(g=>g.id!==excludeGroupId).reduce((sum,g)=>sum+g.payouts.filter(p=>p.turnNo===Number(no)).reduce((a,p)=>a+Number(p.amount||0),0),0)}
+function sameTurnNo(value,no){return Number(value)===Number(no)}
+function overallVerified(no){return activeGroups().reduce((sum,g)=>sum+g.payments.filter(p=>sameTurnNo(p.turnNo,no)&&p.status==='Disahkan').reduce((a,p)=>a+Number(p.amount||0),0),0)}
+function overallAllocated(no){return activeGroups().reduce((sum,g)=>sum+g.turns.filter(t=>sameTurnNo(t.no,no)).reduce((a,t)=>a+recipientsForTurn(t,g).reduce((v,x)=>v+Math.max(0,Number(x.amount)||0),0),0),0)}
+function overallPaidOut(no,excludeGroupId=null){return activeGroups().filter(g=>g.id!==excludeGroupId).reduce((sum,g)=>sum+g.payouts.filter(p=>sameTurnNo(p.turnNo,no)).reduce((a,p)=>a+Number(p.amount||0),0),0)}
 
 function tag(s){return '<span class="tag '+(s==='Disahkan'||s==='Diterima'?'ok':s==='Ditolak'?'bad':'')+'">'+esc(s)+'</span>'}
 function dateText(s){return s?new Date(s+'T12:00:00').toLocaleDateString('ms-MY',{day:'2-digit',month:'short',year:'numeric'}):'—'}
