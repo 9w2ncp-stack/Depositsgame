@@ -23,7 +23,7 @@ jobs:
           const fs = require('fs');
           const { execFileSync } = require('child_process');
           const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).filter(code => code.trim());
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match => match[1]).filter(code => code.trim());
           if (!scripts.length) throw new Error('No embedded JavaScript found');
           scripts.forEach((code, index) => {
             const file = `/tmp/smart-kutu-inline-${index}.js`;
