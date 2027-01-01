@@ -1,0 +1,64 @@
+name: Build SMART KUTU Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Validate release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SMART_KUTU_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SMART_KUTU_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SMART_KUTU_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SMART_KUTU_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "Missing SMART_KUTU_KEYSTORE_BASE64" && exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "Missing SMART_KUTU_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing SMART_KUTU_KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing SMART_KUTU_KEY_PASSWORD" && exit 1)
+
+      - name: Prepare release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SMART_KUTU_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/smart-kutu-release.jks"
+          test -s "$RUNNER_TEMP/smart-kutu-release.jks"
+
+      - name: Build signed release APK
+        env:
+          SMART_KUTU_KEYSTORE_PATH: ${{ runner.temp }}/smart-kutu-release.jks
+          SMART_KUTU_KEYSTORE_PASSWORD: ${{ secrets.SMART_KUTU_KEYSTORE_PASSWORD }}
+          SMART_KUTU_KEY_ALIAS: ${{ secrets.SMART_KUTU_KEY_ALIAS }}
+          SMART_KUTU_KEY_PASSWORD: ${{ secrets.SMART_KUTU_KEY_PASSWORD }}
+        run: gradle assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMART-KUTU-Build-75-v1.8.2
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
