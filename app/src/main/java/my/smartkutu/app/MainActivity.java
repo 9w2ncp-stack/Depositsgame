@@ -248,18 +248,22 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_PICK_CONTACT) {
             if (resultCode == RESULT_OK && intent != null && intent.getData() != null) {
                 String phone = null;
+                String name = null;
                 try (Cursor cursor = getContentResolver().query(
                         intent.getData(),
-                        new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER},
+                        new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                                ContactsContract.CommonDataKinds.Phone.NUMBER},
                         null, null, null)) {
                     if (cursor != null && cursor.moveToFirst()) {
-                        phone = cursor.getString(0);
+                        name = cursor.getString(0);
+                        phone = cursor.getString(1);
                     }
                 } catch (Exception ex) {
-                    Toast.makeText(this, "Nombor telefon kenalan tidak dapat dibaca.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Maklumat kenalan tidak dapat dibaca.", Toast.LENGTH_LONG).show();
                 }
                 if (phone != null && !phone.trim().isEmpty() && webView != null) {
-                    webView.evaluateJavascript("setSelectedContactPhone(" + JSONObject.quote(phone.trim()) + ")", null);
+                    webView.evaluateJavascript("setSelectedContact(" + JSONObject.quote(name == null ? "" : name.trim())
+                            + "," + JSONObject.quote(phone.trim()) + ")", null);
                 } else if (phone == null || phone.trim().isEmpty()) {
                     Toast.makeText(this, "Kenalan ini tiada nombor telefon.", Toast.LENGTH_LONG).show();
                 }
