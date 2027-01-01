@@ -1,6 +1,7 @@
 name: SMART KUTU Audit CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - feature/build113-schedule-date-mobile-repair
