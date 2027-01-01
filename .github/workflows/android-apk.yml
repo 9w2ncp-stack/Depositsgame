@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main, 'feature/**', 'fix/**', 'audit/**' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'feature/build113-schedule-date-mobile-repair' ]
 permissions:
   contents: read
 jobs:
