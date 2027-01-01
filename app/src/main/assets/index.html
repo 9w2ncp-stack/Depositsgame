@@ -684,32 +684,77 @@ $('appLanguage').onchange=e=>{uiPreferences.language=e.target.value;localStorage
 $('appTheme').onchange=e=>{uiPreferences.theme=e.target.value;localStorage.setItem(PREF_KEY,JSON.stringify(uiPreferences));applyUiPreferences()};
 
 function runDataAudit(){
- const issues=[],notes=[],groupIds=new Set(),memberIds=new Map(),allPayments=[],allPayouts=[];
+ const issues=[],groupIds=new Set(),memberIds=new Map(),allPayments=[],allPayouts=[],transactionIds=new Set();
  const add=(level,code,message)=>issues.push({level,code,message});
- for(const g of data.groups){
-  if(!g||!g.id){add('error','GROUP_ID','Kumpulan tanpa ID ditemui.');continue}
-  if(groupIds.has(g.id))add('error','DUP_GROUP_ID','ID kumpulan berulang: '+g.id);groupIds.add(g.id);
-  if(!Array.isArray(g.members)||!Array.isArray(g.turns)||!Array.isArray(g.payments)||!Array.isArray(g.payouts))add('error','GROUP_SHAPE','Struktur rekod kumpulan tidak lengkap: '+(g.name||g.id));
-  for(const m of g.members||[]){
-   if(!m.id)add('error','MEMBER_ID','Ahli tanpa ID dalam '+g.name+'.');
-   else if(memberIds.has(m.id))add('error','DUP_MEMBER_ID','ID ahli digunakan lebih sekali: '+m.id+' ('+memberIds.get(m.id)+' / '+g.name+').');
-   else memberIds.set(m.id,g.name);
+ const groups=Array.isArray(data.groups)?data.groups:[];
+ if(!Array.isArray(data.groups))add('error','ROOT_GROUPS','Struktur kumpulan utama tidak sah.');
+ for(const g of groups){
+  if(!g||typeof g!=='object'){add('error','GROUP_SHAPE','Rekod kumpulan tidak sah.');continue}
+  const label=String(g.name||g.id||'Tanpa nama');
+  if(!g.id)add('error','GROUP_ID','Kumpulan tanpa ID ditemui: '+label+'.');
+  else if(groupIds.has(g.id))add('error','DUP_GROUP_ID','ID kumpulan berulang: '+g.id);
+  else groupIds.add(g.id);
+  for(const key of ['members','turns','payments','payouts']){
+   if(!Array.isArray(g[key]))add('error','GROUP_ARRAY','Medan '+key+' bukan senarai sah dalam '+label+'.');
+  }
+  const members=Array.isArray(g.members)?g.members:[];
+  const turns=Array.isArray(g.turns)?g.turns:[];
+  const payments=Array.isArray(g.payments)?g.payments:[];
+  const payouts=Array.isArray(g.payouts)?g.payouts:[];
+  for(const m of members){
+   if(!m||typeof m!=='object'){add('error','MEMBER_SHAPE','Rekod ahli tidak sah dalam '+label+'.');continue}
+   if(!m.id)add('error','MEMBER_ID','Ahli tanpa ID dalam '+label+'.');
+   else if(memberIds.has(m.id))add('error','DUP_MEMBER_ID','ID ahli digunakan lebih sekali: '+m.id+' ('+memberIds.get(m.id)+' / '+label+').');
+   else memberIds.set(m.id,label);
   }
   const turnNos=new Set();
-  for(const t of g.turns||[]){
-   if(!Number.isInteger(Number(t.no))||Number(t.no)<=0)add('error','TURN_NO','Nombor pusingan tidak sah dalam '+g.name+'.');
-   if(turnNos.has(String(t.no)))add('error','DUP_TURN','Pusingan berulang #'+t.no+' dalam '+g.name+'.');turnNos.add(String(t.no));
+  for(const t of turns){
+   if(!t||typeof t!=='object'){add('error','TURN_SHAPE','Rekod pusingan tidak sah dalam '+label+'.');continue}
+   if(!Number.isInteger(Number(t.no))||Number(t.no)<=0)add('error','TURN_NO','Nombor pusingan tidak sah dalam '+label+'.');
+   if(turnNos.has(String(t.no)))add('error','DUP_TURN','Pusingan berulang #'+t.no+' dalam '+label+'.');
+   turnNos.add(String(t.no));
    const recipients=Array.isArray(t.recipients)?t.recipients:(t.recipientId?[{memberId:t.recipientId,amount:Number(g.target)||0}]:[]);
-   for(const r of recipients){if(!memberIds.has(r.memberId)&&!findMemberAny(r.memberId))add('error','ORPHAN_RECIPIENT','Penerima tidak ditemui: '+r.memberId+' dalam '+g.name+' pusingan #'+t.no+'.');if(!Number.isFinite(Number(r.amount))||Number(r.amount)<0)add('error','BAD_ALLOCATION','Amaun agihan tidak sah dalam '+g.name+' pusingan #'+t.no+'.')}
+   for(const r of recipients){
+    if(!r||!r.memberId||!findMemberAny(r.memberId))add('error','ORPHAN_RECIPIENT','Penerima tidak ditemui: '+(r&&r.memberId||'ID kosong')+' dalam '+label+' pusingan #'+t.no+'.');
+    if(!Number.isFinite(Number(r&&r.amount))||Number(r.amount)<0)add('error','BAD_ALLOCATION','Amaun agihan tidak sah dalam '+label+' pusingan #'+t.no+'.');
+   }
   }
-  for(const p of g.payments||[]){allPayments.push({g,p});if(!findMemberAny(p.memberId))add('error','ORPHAN_PAYMENT','Ahli kutipan tidak ditemui: '+p.memberId+' dalam '+g.name+'.');if(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0)add('error','BAD_PAYMENT','Amaun kutipan tidak sah dalam '+g.name+'.');if(!turnNos.has(String(p.turnNo)))add('warning','PAYMENT_NO_TURN','Kutipan pusingan #'+p.turnNo+' tiada jadual sepadan dalam '+g.name+'.')}
-  for(const p of g.payouts||[]){allPayouts.push({g,p});const rec=Array.isArray(p.recipients)?p.recipients:(p.recipientId?[{memberId:p.recipientId,amount:p.amount}]:[]);if(!rec.length)add('error','PAYOUT_NO_RECIPIENT','Serahan tanpa penerima dalam '+g.name+' pusingan #'+p.turnNo+'.');for(const x of rec){if(!findMemberAny(x.memberId))add('error','ORPHAN_PAYOUT','Penerima serahan tidak ditemui: '+x.memberId+' dalam '+g.name+'.');if(!Number.isFinite(Number(x.amount))||Number(x.amount)<=0)add('error','BAD_PAYOUT','Amaun serahan tidak sah dalam '+g.name+'.')}}
-  const financial=groupFinancialCheck(g);if(!financial.complete)add('warning','GROUP_MEMBER_COUNT','Bilangan ahli aktif tidak sepadan dengan tetapan dalam '+g.name+'.');if(financial.complete&&!financial.balanced)add('warning','GROUP_TARGET_MISMATCH','Jumlah sumbangan ahli tidak sepadan dengan sasaran dalam '+g.name+'.');
+  for(const p of payments){
+   if(!p||typeof p!=='object'){add('error','PAYMENT_SHAPE','Rekod kutipan tidak sah dalam '+label+'.');continue}
+   allPayments.push({g,p});
+   if(!p.memberId||!findMemberAny(p.memberId))add('error','ORPHAN_PAYMENT','Ahli kutipan tidak ditemui: '+(p.memberId||'ID kosong')+' dalam '+label+'.');
+   if(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0)add('error','BAD_PAYMENT','Amaun kutipan tidak sah dalam '+label+'.');
+   if(!['Disahkan','Menunggu','Ditolak'].includes(p.status))add('warning','PAYMENT_STATUS','Status kutipan tidak dikenali dalam '+label+': '+String(p.status)+'.');
+   if(!turnNos.has(String(p.turnNo)))add('warning','PAYMENT_NO_TURN','Kutipan pusingan #'+p.turnNo+' tiada jadual sepadan dalam '+label+'.');
+   if(p.id){if(transactionIds.has(p.id))add('error','DUP_TRANSACTION_ID','ID transaksi berulang: '+p.id+'.');transactionIds.add(p.id)}
+  }
+  for(const p of payouts){
+   if(!p||typeof p!=='object'){add('error','PAYOUT_SHAPE','Rekod serahan tidak sah dalam '+label+'.');continue}
+   allPayouts.push({g,p});
+   const rec=Array.isArray(p.recipients)?p.recipients:(p.recipientId?[{memberId:p.recipientId,amount:p.amount}]:[]);
+   if(!rec.length)add('error','PAYOUT_NO_RECIPIENT','Serahan tanpa penerima dalam '+label+' pusingan #'+p.turnNo+'.');
+   for(const x of rec){
+    if(!x||!x.memberId||!findMemberAny(x.memberId))add('error','ORPHAN_PAYOUT','Penerima serahan tidak ditemui: '+(x&&x.memberId||'ID kosong')+' dalam '+label+'.');
+    if(!Number.isFinite(Number(x&&x.amount))||Number(x.amount)<=0)add('error','BAD_PAYOUT','Amaun serahan tidak sah dalam '+label+'.');
+   }
+   if(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0)add('error','BAD_PAYOUT_TOTAL','Jumlah serahan tidak sah dalam '+label+'.');
+   if(p.id){if(transactionIds.has(p.id))add('error','DUP_TRANSACTION_ID','ID transaksi berulang: '+p.id+'.');transactionIds.add(p.id)}
+  }
+  if(Array.isArray(g.members)&&Array.isArray(g.turns)&&Array.isArray(g.payments)&&Array.isArray(g.payouts)){
+   const financial=groupFinancialCheck(g);
+   if(!financial.complete)add('warning','GROUP_MEMBER_COUNT','Bilangan ahli aktif tidak sepadan dengan tetapan dalam '+label+'.');
+   if(financial.complete&&!financial.balanced)add('warning','GROUP_TARGET_MISMATCH','Jumlah sumbangan ahli tidak sepadan dengan sasaran dalam '+label+'.');
+  }
  }
- const turns=[...new Set(allPayments.map(x=>String(x.p.turnNo)))];
- for(const no of turns){const verified=allPayments.filter(x=>String(x.p.turnNo)===no&&x.p.status==='Disahkan').reduce((a,x)=>a+Number(x.p.amount||0),0);const paid=allPayouts.filter(x=>String(x.p.turnNo)===no).reduce((a,x)=>a+Number(x.p.amount||0),0);if(paid>verified+0.005)add('error','PAYOUT_OVER_COLLECTION','Serahan gabungan pusingan #'+no+' ('+money(paid)+') melebihi kutipan disahkan ('+money(verified)+').')}
+ const turnKeys=[...new Set(allPayments.map(x=>String(x.p.turnNo)))];
+ for(const no of turnKeys){
+  const verified=allPayments.filter(x=>String(x.p.turnNo)===no&&x.p.status==='Disahkan').reduce((a,x)=>a+Number(x.p.amount||0),0);
+  const paid=allPayouts.filter(x=>String(x.p.turnNo)===no).reduce((a,x)=>a+Number(x.p.amount||0),0);
+  if(paid>verified+0.005)add('error','PAYOUT_OVER_COLLECTION','Serahan gabungan pusingan #'+no+' ('+money(paid)+') melebihi kutipan disahkan ('+money(verified)+').');
+ }
  const errors=issues.filter(x=>x.level==='error').length,warnings=issues.filter(x=>x.level==='warning').length;
- const result=$('dataAuditResult');result.innerHTML='<p><b>Keputusan semakan data:</b> '+(errors?'Perlu tindakan':'Tiada ralat integriti dikesan')+'</p><div class="stats"><div class="stat"><small>Kumpulan</small><b>'+data.groups.length+'</b></div><div class="stat"><small>Ahli unik</small><b>'+memberIds.size+'</b></div><div class="stat"><small>Ralat</small><b>'+errors+'</b></div><div class="stat"><small>Amaran</small><b>'+warnings+'</b></div></div>'+(issues.length?'<div class="table"><table><tr><th>Tahap</th><th>Pemeriksaan</th><th>Butiran</th></tr>'+issues.map(x=>'<tr><td>'+esc(x.level==='error'?'Ralat':'Amaran')+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.message)+'</td></tr>').join('')+'</table></div>':'<p class="muted">Tiada isu ditemui dalam semakan ID dan rekod yang diperiksa. Semakan ini bukan pengesahan transaksi bank atau ujian manual APK.</p>');
+ const result=$('dataAuditResult');
+ result.innerHTML='<p><b>Keputusan semakan data:</b> '+(errors?'Perlu tindakan':'Tiada ralat integriti dikesan')+'</p><div class="stats"><div class="stat"><small>Kumpulan</small><b>'+groups.length+'</b></div><div class="stat"><small>Ahli ber-ID unik</small><b>'+memberIds.size+'</b></div><div class="stat"><small>Ralat</small><b>'+errors+'</b></div><div class="stat"><small>Amaran</small><b>'+warnings+'</b></div></div>'+(issues.length?'<div class="table"><table><tr><th>Tahap</th><th>Pemeriksaan</th><th>Butiran</th></tr>'+issues.map(x=>'<tr><td>'+esc(x.level==='error'?'Ralat':'Amaran')+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.message)+'</td></tr>').join('')+'</table></div>':'<p class="muted">Tiada isu ditemui dalam semakan ID dan rekod yang diperiksa. Semakan ini bukan pengesahan transaksi bank atau ujian manual APK.</p>');
  return{errors,warnings,issues};
 }
 $('runDataAudit').onclick=runDataAudit;
