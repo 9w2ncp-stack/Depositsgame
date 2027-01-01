@@ -312,7 +312,7 @@ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0
 <section id="payments" class="tab"><div class="card"><h2>Rekod kutipan ahli</h2><div id="paymentPrerequisite" class="hint">Sebelum merekod kutipan, jana jadual giliran di Langkah 3.</div><div class="grid"><div><label>Pusingan</label><select id="payTurn"></select></div><div><label>Ahli</label><select id="payMember"></select></div><div><label>Jumlah diterima (RM)</label><input id="payAmount" type="number" min=".01" step=".01"></div><div><label>Tarikh</label><input id="payDate" type="date"></div><div><label>Kaedah</label><select id="payMethod"><option>Pindahan bank</option><option>DuitNow</option><option>Tunai</option><option>E-dompet</option><option>Lain-lain</option></select></div><div><label>Rujukan transaksi / resit</label><input id="payRef" maxlength="100"></div></div><div class="actions"><button id="addPayment">Simpan untuk pengesahan</button></div><p class="muted">Bayaran separa boleh direkod beberapa kali. Jangan masukkan kata laluan bank atau maklumat kad.</p></div><div class="card"><h2>Semakan kutipan</h2><label>Pusingan dipilih</label><select id="viewTurn"></select><div id="paymentList"></div></div></section>
 <section id="payouts" class="tab"><div class="card"><h2>Rekod serahan kepada penerima</h2><div class="grid"><div><label>Pusingan</label><select id="outTurn"></select></div><div><label>Penerima terpilih</label><input id="outRecipient" readonly><small class="muted">Pilih penerima dan tetapkan amaun masing-masing dalam jadual giliran.</small></div><div><label>Jumlah agihan (RM)</label><input id="outAmount" type="number" min="0" step=".01" readonly></div><div><label>Tarikh serahan</label><input id="outDate" type="date"></div><div><label>Kaedah</label><select id="outMethod"><option>Pindahan bank</option><option>DuitNow</option><option>Tunai</option><option>E-dompet</option><option>Lain-lain</option></select></div><div><label>Rujukan / resit</label><input id="outRef" maxlength="100"></div></div><div class="actions"><button id="savePayout">Rekod serahan</button></div></div><div class="card"><h2>Sejarah serahan</h2><div id="payoutList"></div></div></section>
 <section id="whatsapp" class="tab"><div class="card"><h2>Kongsi data SMART KUTU</h2><p class="muted">Jana laporan teks daripada rekod aplikasi dan buka WhatsApp untuk dikongsi. Semak kandungan dan pilih penerima sebelum menekan Hantar.</p><div class="grid"><div><label>Jenis perkongsian</label><select id="waShareType"><option value="all">Semua data semua kumpulan</option><option value="group">Laporan kumpulan terpilih</option><option value="summary">Ringkasan keseluruhan</option><option value="member">Rekod ahli tertentu</option></select></div><div><label>Kumpulan</label><select id="waShareGroup"></select></div><div><label>Ahli</label><select id="waShareMember"></select></div></div><div class="actions"><button type="button" id="shareDataWhatsApp">Kongsi data melalui WhatsApp</button></div><div class="hint">Perkongsian menggunakan teks sahaja. Data asal tidak diubah dan tiada mesej dihantar secara automatik.</div></div><div class="card"><h2>Pusat WhatsApp</h2><p class="muted">Pilih jenis mesej dan pusingan. Mesej disediakan mengikut rekod ahli; WhatsApp hanya dibuka sebagai draf dan admin perlu menyemak serta menekan Hantar sendiri.</p><div class="grid"><div><label>Template mesej</label><select id="waTemplate" onchange="render()"><option value="reminder">Peringatan bayaran</option><option value="received">Bayaran telah diterima / disahkan</option><option value="pending">Bayaran menunggu pengesahan</option><option value="unpaid">Masih belum membuat bayaran</option><option value="turn">Sampai giliran menerima</option><option value="handover">Serahan telah dibuat</option></select></div><div><label>Pusingan</label><select id="waTurn" onchange="render()"></select></div></div><div id="waTemplateHint" class="hint">Peringatan umum untuk ahli yang dipilih.</div><div class="card" style="background:#f4f8f5;margin:14px 0"><h3>Broadcast semua pemain</h3><p class="muted">Meliputi semua ahli aktif daripada semua kumpulan aktif. Pemain tanpa nombor telefon akan disenaraikan tetapi tidak dibuka di WhatsApp.</p><div class="actions"><button type="button" id="broadcastNext">Mula / Pemain seterusnya</button><button type="button" class="secondary" id="broadcastReset">Mula semula senarai</button><button type="button" class="secondary" id="broadcastCombined">Sediakan satu mesej gabungan</button></div><div id="broadcastStatus" class="hint">Belum ada broadcast dimulakan.</div><textarea id="broadcastPreview" rows="5" readonly style="width:100%;margin-top:8px" placeholder="Pratonton mesej gabungan akan dipaparkan di sini."></textarea></div><div id="whatsappList"></div></div></section>
-<section id="reports" class="tab"><div class="card"><h2>Laporan dan backup</h2><div id="report"></div><div class="actions"><button type="button" onclick="printCurrentPage()">Cetak / Simpan PDF</button><button id="csv" class="secondary">Eksport CSV</button><button id="logsTxt" class="secondary">Eksport log TXT</button><button id="backup" class="secondary">Muat turun backup JSON</button><button id="restoreTrigger" type="button" class="secondary">Pulihkan backup JSON</button><input id="restore" type="file" accept=".json,application/json,.txt" hidden></div><p class="muted">Backup JSON boleh dipindahkan ke telefon lain secara manual. Sambungan Google Drive automatik belum disediakan dalam versi ini.</p></div><div class="card"><h2>Log aktiviti kumpulan</h2><div id="logs"></div></div></section>
+<section id="reports" class="tab"><div class="card"><h2>Audit integriti data</h2><p class="muted">Semak ID ahli, rujukan penerima silang kumpulan, rekod transaksi, amaun dan had serahan. Semakan ini hanya membaca data dan tidak mengubah rekod.</p><div class="actions"><button type="button" id="runDataAudit">Jalankan audit data</button></div><div id="dataAuditResult" class="hint">Audit belum dijalankan pada sesi ini.</div></div><div class="card"><h2>Laporan dan backup</h2><div id="report"></div><div class="actions"><button type="button" onclick="printCurrentPage()">Cetak / Simpan PDF</button><button id="csv" class="secondary">Eksport CSV</button><button id="logsTxt" class="secondary">Eksport log TXT</button><button id="backup" class="secondary">Muat turun backup JSON</button><button id="restoreTrigger" type="button" class="secondary">Pulihkan backup JSON</button><input id="restore" type="file" accept=".json,application/json,.txt" hidden></div><p class="muted">Backup JSON boleh dipindahkan ke telefon lain secara manual. Sambungan Google Drive automatik belum disediakan dalam versi ini.</p></div><div class="card"><h2>Log aktiviti kumpulan</h2><div id="logs"></div></div></section>
 <section id="about" class="tab"><div class="page-heading"><div><span class="eyebrow">MAKLUMAT APLIKASI</span><h2>Tentang SMART KUTU</h2><p class="muted">Pengurusan kumpulan, giliran, kutipan dan rekod serahan.</p></div></div>
 <div class="card about-hero"><div class="about-logo"><span class="ui-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10l-3-3"/><path d="M17 17H7l3 3"/><path d="M17 7a7 7 0 0 1 1.8 7.2M7 17a7 7 0 0 1-1.8-7.2"/></svg></span></div><div><h2>SMART KUTU</h2><p>Ringkas, tersusun dan mudah diurus.</p></div></div>
 <div class="stats about-version"><div class="stat"><small>Versi aplikasi</small><b>1.8.2</b></div><div class="stat"><small>Status</small><b>Ujian UI</b></div></div>
@@ -387,7 +387,7 @@ function setMemberCollectionAmount(id,value){if(!editable())return;let m=member(
 function editMember(id){if(!editable())return;let m=member(id);if(!m)return;const oldName=m.name;const name=prompt('Pinda nama ahli:',m.name);if(name===null)return;const cleanName=name.trim();if(!cleanName)return alert('Nama ahli tidak boleh kosong.');if(active.members.some(x=>x.id!==id&&x.name.trim().toLowerCase()===cleanName.toLowerCase()))return alert('Nama ahli telah digunakan dalam kumpulan ini.');const phone=prompt('Pinda nombor telefon / WhatsApp:',m.phone||'');if(phone===null)return;const ref=prompt('Pinda rujukan / catatan:',m.ref||'');if(ref===null)return;m.name=cleanName;m.phone=phone.trim();m.ref=ref.trim();log('Maklumat ahli dipinda',oldName+' → '+m.name);save()}
 function toggleMember(id){if(!editable())return;let m=member(id);if(!m)return;m.active=m.active===false;log(m.active?'Ahli diaktifkan':'Ahli dinyahaktifkan',m.name);save()}
 function moveMember(id,delta){if(!editable())return;let i=active.members.findIndex(m=>m.id===id),j=i+delta;if(i<0||j<0||j>=active.members.length)return;[active.members[i],active.members[j]]=[active.members[j],active.members[i]];log('Susunan giliran diubah',active.members[j].name+' ke kedudukan '+(j+1));save()}
-function removeMember(id){if(!editable())return;let m=member(id);if(!m)return;if(active.turns.some(t=>t.recipientId===id||(Array.isArray(t.recipients)&&t.recipients.some(x=>x.memberId===id)))||active.payments.some(p=>p.memberId===id))return alert('Ahli mempunyai rekod. Gunakan Nyahaktif supaya sejarah kekal.');if(confirm('Padam ahli '+m.name+'?')){active.members=active.members.filter(x=>x.id!==id);log('Ahli dipadam',m.name);save()}}
+function removeMember(id){if(!editable())return;let m=member(id);if(!m)return;const referenced=data.groups.some(g=>g.turns.some(t=>t.recipientId===id||(Array.isArray(t.recipients)&&t.recipients.some(x=>x.memberId===id)))||g.payouts.some(p=>p.recipientId===id||(Array.isArray(p.recipients)&&p.recipients.some(x=>x.memberId===id)))||g.payments.some(p=>p.memberId===id));if(referenced)return alert('Ahli ini mempunyai rekod kutipan, jadual penerima atau serahan dalam satu atau lebih kumpulan. Gunakan Nyahaktif supaya semua sejarah dan pautan silang kumpulan kekal.');if(confirm('Padam ahli '+m.name+'?')){active.members=active.members.filter(x=>x.id!==id);log('Ahli dipadam',m.name);save()}}
 function recipientsForTurn(t,g=active){if(!t)return [];if(Array.isArray(t.recipients))return t.recipients;return t.recipientId?[{memberId:t.recipientId,amount:Number(g&&g.target)||0}]:[]}
 function setTurnRecipient(no,id,checked){if(!editable())return;openRecipientTurn=no;let t=turn(no);if(!t)return;const found=findMemberAny(id);if(checked&&(!found||found.group.status==='archived'||found.member.active===false))return alert('Pilih ahli aktif daripada kumpulan yang masih berjalan.');let list=recipientsForTurn(t).filter(x=>x.memberId!==id);if(checked)list.push({memberId:id,amount:0});t.recipients=list;t.recipientId=list[0]?.memberId||null;log('Penerima silang dikemas kini','Pusingan '+no+' · '+list.map(x=>nameOf(x.memberId)).join(', '));save()}
 function setTurnAllocation(no,id,value){if(!editable())return;openRecipientTurn=no;let t=turn(no);if(!t)return;const found=findMemberAny(id);if(!found||found.group.status==='archived'||found.member.active===false)return alert('Pilih ahli aktif daripada kumpulan yang masih berjalan.');let list=recipientsForTurn(t),item=list.find(x=>x.memberId===id),next=Math.max(0,Number(value)||0),cap=overallCollectionTarget(),allAllocated=overallAllocated(no),oldAmount=item?Math.max(0,Number(item.amount)||0):0,otherTotal=Math.max(0,allAllocated-oldAmount),limit=Math.max(0,cap-otherTotal);if(next>limit+0.005){alert('Jumlah draf agihan tidak boleh melebihi sasaran kutipan gabungan semua kumpulan. Sasaran gabungan: '+money(cap)+'. Draf agihan lain: '+money(otherTotal)+'. Baki ruang draf: '+money(limit)+'.');render();return}if(!item){list.push({memberId:id,amount:next});item=list[list.length-1]}else item.amount=next;t.recipients=list;t.recipientId=list[0]?.memberId||null;save()}
@@ -682,6 +682,82 @@ let uiPreferences=readPreferences();
 function applyUiPreferences(){document.documentElement.lang=uiPreferences.language;const theme=uiPreferences.theme==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):uiPreferences.theme;document.body.dataset.theme=theme;$('appLanguage').value=uiPreferences.language;$('appTheme').value=uiPreferences.theme;const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.__skOriginal===undefined)node.__skOriginal=node.nodeValue;const raw=node.__skOriginal.trim();if(!raw)continue;const translated=uiPreferences.language==='en'?(translations[raw]||raw):raw;node.nodeValue=node.__skOriginal.replace(raw,translated)}}
 $('appLanguage').onchange=e=>{uiPreferences.language=e.target.value;localStorage.setItem(PREF_KEY,JSON.stringify(uiPreferences));applyUiPreferences()};
 $('appTheme').onchange=e=>{uiPreferences.theme=e.target.value;localStorage.setItem(PREF_KEY,JSON.stringify(uiPreferences));applyUiPreferences()};
+
+function runDataAudit(){
+ const issues=[],groupIds=new Set(),memberIds=new Map(),allPayments=[],allPayouts=[],transactionIds=new Set();
+ const add=(level,code,message)=>issues.push({level,code,message});
+ const groups=Array.isArray(data.groups)?data.groups:[];
+ if(!Array.isArray(data.groups))add('error','ROOT_GROUPS','Struktur kumpulan utama tidak sah.');
+ for(const g of groups){
+  if(!g||typeof g!=='object'){add('error','GROUP_SHAPE','Rekod kumpulan tidak sah.');continue}
+  const label=String(g.name||g.id||'Tanpa nama');
+  if(!g.id)add('error','GROUP_ID','Kumpulan tanpa ID ditemui: '+label+'.');
+  else if(groupIds.has(g.id))add('error','DUP_GROUP_ID','ID kumpulan berulang: '+g.id);
+  else groupIds.add(g.id);
+  for(const key of ['members','turns','payments','payouts']){
+   if(!Array.isArray(g[key]))add('error','GROUP_ARRAY','Medan '+key+' bukan senarai sah dalam '+label+'.');
+  }
+  const members=Array.isArray(g.members)?g.members:[];
+  const turns=Array.isArray(g.turns)?g.turns:[];
+  const payments=Array.isArray(g.payments)?g.payments:[];
+  const payouts=Array.isArray(g.payouts)?g.payouts:[];
+  for(const m of members){
+   if(!m||typeof m!=='object'){add('error','MEMBER_SHAPE','Rekod ahli tidak sah dalam '+label+'.');continue}
+   if(!m.id)add('error','MEMBER_ID','Ahli tanpa ID dalam '+label+'.');
+   else if(memberIds.has(m.id))add('error','DUP_MEMBER_ID','ID ahli digunakan lebih sekali: '+m.id+' ('+memberIds.get(m.id)+' / '+label+').');
+   else memberIds.set(m.id,label);
+  }
+  const turnNos=new Set();
+  for(const t of turns){
+   if(!t||typeof t!=='object'){add('error','TURN_SHAPE','Rekod pusingan tidak sah dalam '+label+'.');continue}
+   if(!Number.isInteger(Number(t.no))||Number(t.no)<=0)add('error','TURN_NO','Nombor pusingan tidak sah dalam '+label+'.');
+   if(turnNos.has(String(t.no)))add('error','DUP_TURN','Pusingan berulang #'+t.no+' dalam '+label+'.');
+   turnNos.add(String(t.no));
+   const recipients=Array.isArray(t.recipients)?t.recipients:(t.recipientId?[{memberId:t.recipientId,amount:Number(g.target)||0}]:[]);
+   for(const r of recipients){
+    if(!r||!r.memberId||!findMemberAny(r.memberId))add('error','ORPHAN_RECIPIENT','Penerima tidak ditemui: '+(r&&r.memberId||'ID kosong')+' dalam '+label+' pusingan #'+t.no+'.');
+    if(!Number.isFinite(Number(r&&r.amount))||Number(r.amount)<0)add('error','BAD_ALLOCATION','Amaun agihan tidak sah dalam '+label+' pusingan #'+t.no+'.');
+   }
+  }
+  for(const p of payments){
+   if(!p||typeof p!=='object'){add('error','PAYMENT_SHAPE','Rekod kutipan tidak sah dalam '+label+'.');continue}
+   allPayments.push({g,p});
+   if(!p.memberId||!findMemberAny(p.memberId))add('error','ORPHAN_PAYMENT','Ahli kutipan tidak ditemui: '+(p.memberId||'ID kosong')+' dalam '+label+'.');
+   if(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0)add('error','BAD_PAYMENT','Amaun kutipan tidak sah dalam '+label+'.');
+   if(!['Disahkan','Menunggu','Ditolak'].includes(p.status))add('warning','PAYMENT_STATUS','Status kutipan tidak dikenali dalam '+label+': '+String(p.status)+'.');
+   if(!turnNos.has(String(p.turnNo)))add('warning','PAYMENT_NO_TURN','Kutipan pusingan #'+p.turnNo+' tiada jadual sepadan dalam '+label+'.');
+   if(p.id){if(transactionIds.has(p.id))add('error','DUP_TRANSACTION_ID','ID transaksi berulang: '+p.id+'.');transactionIds.add(p.id)}
+  }
+  for(const p of payouts){
+   if(!p||typeof p!=='object'){add('error','PAYOUT_SHAPE','Rekod serahan tidak sah dalam '+label+'.');continue}
+   allPayouts.push({g,p});
+   const rec=Array.isArray(p.recipients)?p.recipients:(p.recipientId?[{memberId:p.recipientId,amount:p.amount}]:[]);
+   if(!rec.length)add('error','PAYOUT_NO_RECIPIENT','Serahan tanpa penerima dalam '+label+' pusingan #'+p.turnNo+'.');
+   for(const x of rec){
+    if(!x||!x.memberId||!findMemberAny(x.memberId))add('error','ORPHAN_PAYOUT','Penerima serahan tidak ditemui: '+(x&&x.memberId||'ID kosong')+' dalam '+label+'.');
+    if(!Number.isFinite(Number(x&&x.amount))||Number(x.amount)<=0)add('error','BAD_PAYOUT','Amaun serahan tidak sah dalam '+label+'.');
+   }
+   if(!Number.isFinite(Number(p.amount))||Number(p.amount)<=0)add('error','BAD_PAYOUT_TOTAL','Jumlah serahan tidak sah dalam '+label+'.');
+   if(p.id){if(transactionIds.has(p.id))add('error','DUP_TRANSACTION_ID','ID transaksi berulang: '+p.id+'.');transactionIds.add(p.id)}
+  }
+  if(Array.isArray(g.members)&&Array.isArray(g.turns)&&Array.isArray(g.payments)&&Array.isArray(g.payouts)){
+   const financial=groupFinancialCheck(g);
+   if(!financial.complete)add('warning','GROUP_MEMBER_COUNT','Bilangan ahli aktif tidak sepadan dengan tetapan dalam '+label+'.');
+   if(financial.complete&&!financial.balanced)add('warning','GROUP_TARGET_MISMATCH','Jumlah sumbangan ahli tidak sepadan dengan sasaran dalam '+label+'.');
+  }
+ }
+ const turnKeys=[...new Set(allPayments.map(x=>String(x.p.turnNo)))];
+ for(const no of turnKeys){
+  const verified=allPayments.filter(x=>String(x.p.turnNo)===no&&x.p.status==='Disahkan').reduce((a,x)=>a+Number(x.p.amount||0),0);
+  const paid=allPayouts.filter(x=>String(x.p.turnNo)===no).reduce((a,x)=>a+Number(x.p.amount||0),0);
+  if(paid>verified+0.005)add('error','PAYOUT_OVER_COLLECTION','Serahan gabungan pusingan #'+no+' ('+money(paid)+') melebihi kutipan disahkan ('+money(verified)+').');
+ }
+ const errors=issues.filter(x=>x.level==='error').length,warnings=issues.filter(x=>x.level==='warning').length;
+ const result=$('dataAuditResult');
+ result.innerHTML='<p><b>Keputusan semakan data:</b> '+(errors?'Perlu tindakan':'Tiada ralat integriti dikesan')+'</p><div class="stats"><div class="stat"><small>Kumpulan</small><b>'+groups.length+'</b></div><div class="stat"><small>Ahli ber-ID unik</small><b>'+memberIds.size+'</b></div><div class="stat"><small>Ralat</small><b>'+errors+'</b></div><div class="stat"><small>Amaran</small><b>'+warnings+'</b></div></div>'+(issues.length?'<div class="table"><table><tr><th>Tahap</th><th>Pemeriksaan</th><th>Butiran</th></tr>'+issues.map(x=>'<tr><td>'+esc(x.level==='error'?'Ralat':'Amaran')+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.message)+'</td></tr>').join('')+'</table></div>':'<p class="muted">Tiada isu ditemui dalam semakan ID dan rekod yang diperiksa. Semakan ini bukan pengesahan transaksi bank atau ujian manual APK.</p>');
+ return{errors,warnings,issues};
+}
+$('runDataAudit').onclick=runDataAudit;
 
 applyUiPreferences();
 render();setGuide(0);refreshReminderCenter();setInterval(refreshReminderCenter,60000);
